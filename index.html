@@ -676,6 +676,86 @@
       box-shadow: 0 0 18px rgba(242, 255, 2, 0.45);
     }
 
+    .act-btn.poop-cta {
+      position: relative;
+      overflow: hidden;
+      padding: 8px 15px;
+      background: linear-gradient(135deg, #ff7e1b 0%, #ff361f 100%);
+      border: 1.5px solid var(--volt);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 0 20px rgba(255, 84, 24, 0.52);
+      animation: poopPulse 2.2s infinite ease-in-out;
+    }
+
+    .act-btn.poop-cta::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: var(--charge-pct, 0%);
+      background: rgba(242, 255, 2, 0.36);
+      transition: width 0.05s linear;
+      pointer-events: none;
+    }
+
+    .act-btn.poop-cta > span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .act-btn.poop-cta:hover,
+    .act-btn.poop-cta.pressed {
+      transform: scale(1.04);
+      box-shadow: 0 0 28px rgba(255, 56, 24, 0.85), 0 0 12px rgba(242, 255, 2, 0.65);
+    }
+
+    @keyframes poopPulse {
+      0%, 100% { box-shadow: 0 0 16px rgba(255, 84, 24, 0.45); }
+      50% { box-shadow: 0 0 26px rgba(255, 118, 24, 0.78), 0 0 10px rgba(242, 255, 2, 0.4); }
+    }
+
+    /* Cinematic Slow-Mo Letterbox Bars & Badge */
+    .cinema-bar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 0;
+      background: #040607;
+      z-index: 11;
+      pointer-events: none;
+      transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cinema-bar.top { top: 0; }
+    .cinema-bar.bot { bottom: 0; }
+    #ride-stage.slowmo .cinema-bar { height: 44px; }
+
+    .slowmo-badge {
+      position: absolute;
+      left: 50%;
+      top: 122px;
+      transform: translate(-50%, -8px);
+      z-index: 26;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 38, 24, 0.92);
+      border: 1.5px solid var(--volt);
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      box-shadow: 0 0 24px rgba(255, 38, 24, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    #ride-stage.slowmo .slowmo-badge {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
     .act-btn.active,
     .act-btn.pressed {
       background: rgba(242, 255, 2, 0.18);
@@ -1619,6 +1699,9 @@
       </div>
     </aside>
 
+    <div id="cinemaBarTop" class="cinema-bar top" aria-hidden="true"></div>
+    <div id="cinemaBarBot" class="cinema-bar bot" aria-hidden="true"></div>
+    <div id="slowmoBadge" class="slowmo-badge" aria-hidden="true">🎬 0.18× SLOW-MO 特写 · 弹射瞬间!</div>
     <div id="stageToast" class="stage-toast" role="status" aria-live="polite"></div>
 
     <!-- Bottom Tactile Control Dock -->
@@ -1647,7 +1730,7 @@
       <div class="dock-group">
         <button type="button" class="act-btn" id="btnSteerLeft" title="左转压弯变道 [A / ←]">◀</button>
         <button type="button" class="act-btn primary" id="btnThrottle" title="长按拧电门加速并蓄力 [W / Space]">⚡ 拧电门</button>
-        <button type="button" class="act-btn" id="btnCharge" title="长按在菊花位憋大蛋/拉屎，松手或加速喷出 [Q]">💩 蓄力拉</button>
+        <button type="button" class="act-btn poop-cta" id="btnCharge" title="长按在菊花位憋大蛋/拉屎，松手或加速喷出并触发慢放特写 [Q]"><span>💩 蓄力拉屎 [Q]</span></button>
         <button type="button" class="act-btn" id="btnBrake" title="刹车制动 [S]">🛑 刹车</button>
         <button type="button" class="act-btn" id="btnSteerRight" title="右转压弯变道 [D / →]">▶</button>
         <button type="button" class="act-btn" id="btnHonk" title="咯咯鸣笛 [H]">📢 咯咯</button>
@@ -2246,9 +2329,9 @@
     ];
 
     const LIGHTING_MODES = [
-      { name: "霓虹夜", skyTop: 0x03050a, skyBot: 0x0c1922, fog: 0x070d14, fogDens: 0.014, sunCol: 0x9ecaff, sunInt: 1.25, hemiSky: 0x26485a, hemiGround: 0x080c0d, hemiInt: 0.95, exp: 1.18, headlight: true, wetReflect: true },
-      { name: "落日暮", skyTop: 0x1d142e, skyBot: 0xd97248, fog: 0x45282c, fogDens: 0.015, sunCol: 0xffb36c, sunInt: 2.6, hemiSky: 0xffa673, hemiGround: 0x261a24, hemiInt: 1.15, exp: 1.1, headlight: true, wetReflect: true },
-      { name: "晨雾昼", skyTop: 0x99b8d4, skyBot: 0xe6ece7, fog: 0xd5dfd9, fogDens: 0.011, sunCol: 0xfff8e6, sunInt: 3.1, hemiSky: 0xeaf4ff, hemiGround: 0x4a514c, hemiInt: 1.45, exp: 0.98, headlight: false, wetReflect: false }
+      { name: "霓虹夜", skyTop: 0x020408, skyBot: 0x09131c, fog: 0x050910, fogDens: 0.022, sunCol: 0xb6d6ff, sunInt: 1.4, hemiSky: 0x264255, hemiGround: 0x070a0b, hemiInt: 0.95, exp: 1.14, headlight: true, wetReflect: true },
+      { name: "落日暮", skyTop: 0x1d142e, skyBot: 0xd97248, fog: 0x45282c, fogDens: 0.016, sunCol: 0xffb36c, sunInt: 2.6, hemiSky: 0xffa673, hemiGround: 0x261a24, hemiInt: 1.15, exp: 1.08, headlight: true, wetReflect: true },
+      { name: "晨雾昼", skyTop: 0x99b8d4, skyBot: 0xe6ece7, fog: 0xd5dfd9, fogDens: 0.012, sunCol: 0xfff8e6, sunInt: 3.1, hemiSky: 0xeaf4ff, hemiGround: 0x4a514c, hemiInt: 1.45, exp: 0.98, headlight: false, wetReflect: false }
     ];
 
     const PAYLOAD_MODES = [
@@ -2274,6 +2357,8 @@
       wasChargingOnly: false,
       charge: 0,
       chargePeakHold: 0,
+      bulletTime: 0,
+      lastEjectedPayload: null,
       score: 0,
       poopCount: 0,
       steerLeft: false,
@@ -2332,9 +2417,9 @@
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x070d14, 0.014);
+    scene.fog = new THREE.FogExp2(0x050910, 0.022);
 
-    // Procedural HDR Night Environment + Standard Day Environment for crisp Clearcoat/Chrome Reflections
+    // Procedural HDR Night Environment + Standard Day Environment for crisp PBR Clearcoat/Chrome Reflections
     let nightEnvTex = null;
     let dayEnvTex = null;
     try {
@@ -2342,7 +2427,7 @@
       dayEnvTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
       const hdrScene = new THREE.Scene();
-      hdrScene.background = new THREE.Color(0x04070d);
+      hdrScene.background = new THREE.Color(0x03060a);
       const addHdrCard = (colHex, intensity, pos, scale, rotY = 0) => {
         const col = new THREE.Color(colHex).multiplyScalar(intensity);
         const card = new THREE.Mesh(
@@ -2354,12 +2439,11 @@
         card.rotation.y = rotY;
         hdrScene.add(card);
       };
-      addHdrCard(0xf2ff02, 5.5, new THREE.Vector3(10, 6, 8), new THREE.Vector3(2.2, 12, 1), -Math.PI / 4);
-      addHdrCard(0x00e5ff, 4.8, new THREE.Vector3(-10, 7, 10), new THREE.Vector3(2.5, 14, 1), Math.PI / 4);
-      addHdrCard(0xff2860, 4.2, new THREE.Vector3(-8, 4, -9), new THREE.Vector3(6, 2.2, 1), Math.PI * 0.75);
-      addHdrCard(0xf2ff02, 3.8, new THREE.Vector3(0, 12, 4), new THREE.Vector3(16, 1.8, 1), 0);
-      addHdrCard(0x1b3a54, 1.8, new THREE.Vector3(0, 15, 0), new THREE.Vector3(28, 28, 1), 0);
-      nightEnvTex = pmrem.fromScene(hdrScene, 0.03).texture;
+      addHdrCard(0xf2ff02, 3.8, new THREE.Vector3(10, 7, 8), new THREE.Vector3(2.2, 10, 1), -Math.PI / 4);
+      addHdrCard(0x00e5ff, 3.4, new THREE.Vector3(-10, 7, 10), new THREE.Vector3(2.4, 12, 1), Math.PI / 4);
+      addHdrCard(0xff2860, 2.8, new THREE.Vector3(-8, 4, -9), new THREE.Vector3(5, 2.0, 1), Math.PI * 0.75);
+      addHdrCard(0xdcecff, 2.2, new THREE.Vector3(0, 14, 2), new THREE.Vector3(18, 14, 1), 0);
+      nightEnvTex = pmrem.fromScene(hdrScene, 0.04).texture;
       scene.environment = nightEnvTex;
       pmrem.dispose();
     } catch (_) {}
@@ -2381,13 +2465,13 @@
       state.orbitReturnTimer = 4.0;
     });
 
-    // Tuned HDR Bloom + Mandatory OutputPass (Threshold 0.90 isolates true HDR light sources)
+    // Tuned HDR Bloom + Mandatory OutputPass (Threshold 0.92 keeps painted surfaces crisp)
     let composer = null;
     let bloomPass = null;
     try {
       composer = new EffectComposer(renderer);
       composer.addPass(new RenderPass(scene, camera));
-      bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.56, 0.62, 0.90);
+      bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.44, 0.56, 0.92);
       composer.addPass(bloomPass);
       composer.addPass(new OutputPass());
     } catch (_) {
@@ -2430,7 +2514,7 @@
     scene.add(rimLight);
 
     /* =========================================================================
-       6. REFLECTIVE WET PUDDLE ROAD, CYBERPUNK NIGHT CITYSCAPE, ARCHES, DRONES & TARGETS
+       6. PBR WET PUDDLE REFLECTOR ROAD & CLEAN CYBER NIGHT ARCHITECTURAL CANYON
     ========================================================================= */
     let groundReflector = null;
     try {
@@ -2438,7 +2522,7 @@
         clipBias: 0.003,
         textureWidth: 512,
         textureHeight: 512,
-        color: 0x4c5a58
+        color: 0x2e3936
       });
       groundReflector.rotation.x = -Math.PI / 2;
       groundReflector.position.set(0, 0.0, 42);
@@ -2447,14 +2531,15 @@
       groundReflector = null;
     }
 
-    function createWetRoadTextures() {
+    function createPbrMaps() {
+      // Wet Road Color, Alpha Puddle Mask, RoughnessMap & Asphalt BumpMap
       const c = document.createElement("canvas");
       c.width = 512; c.height = 512;
       const g = c.getContext("2d");
-      g.fillStyle = "#121718";
+      g.fillStyle = "#101516";
       g.fillRect(0, 0, 512, 512);
       for (let i = 0; i < 6500; i++) {
-        const v = 12 + Math.random() * 20;
+        const v = 10 + Math.random() * 18;
         g.fillStyle = `rgb(${v},${v + 2},${v + 3})`;
         g.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
       }
@@ -2467,27 +2552,41 @@
         g.fillRect(334, y + 12, 6, 70);
       }
 
-      // Puddle Alpha Mask (darker pixels reveal crisp planar Reflector underneath!)
       const ac = document.createElement("canvas");
       ac.width = 512; ac.height = 512;
       const ag = ac.getContext("2d");
-      ag.fillStyle = "#cfcfcf";
+      ag.fillStyle = "#dcdcdc";
       ag.fillRect(0, 0, 512, 512);
-      for (let i = 0; i < 24; i++) {
-        const px = 65 + Math.random() * 380;
+
+      const rc = document.createElement("canvas");
+      rc.width = 512; rc.height = 512;
+      const rg = rc.getContext("2d");
+      rg.fillStyle = "#d8d8d8"; // rough dry stone
+      rg.fillRect(0, 0, 512, 512);
+
+      for (let i = 0; i < 20; i++) {
+        const px = 75 + Math.random() * 360;
         const py = Math.random() * 512;
-        const rx = 28 + Math.random() * 52;
-        const ry = 46 + Math.random() * 90;
+        const rx = 26 + Math.random() * 44;
+        const ry = 46 + Math.random() * 82;
         const pg = ag.createRadialGradient(px, py, 4, px, py, ry);
-        pg.addColorStop(0, "#424242");
-        pg.addColorStop(0.65, "#6b6b6b");
-        pg.addColorStop(1, "rgba(207,207,207,0)");
+        pg.addColorStop(0, "#4a4a4a");
+        pg.addColorStop(0.65, "#747474");
+        pg.addColorStop(1, "rgba(220,220,220,0)");
         ag.fillStyle = pg;
         ag.beginPath();
         ag.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2);
         ag.fill();
+
+        const prg = rg.createRadialGradient(px, py, 4, px, py, ry);
+        prg.addColorStop(0, "#141414"); // wet puddle = near zero roughness!
+        prg.addColorStop(0.65, "#454545");
+        prg.addColorStop(1, "rgba(216,216,216,0)");
+        rg.fillStyle = prg;
+        rg.beginPath();
+        rg.ellipse(px, py, rx, ry, 0, 0, Math.PI * 2);
+        rg.fill();
       }
-      // Keep lane lines & shoulder lines crisp and opaque
       ag.fillStyle = "#ffffff";
       ag.fillRect(14, 0, 16, 512);
       ag.fillRect(482, 0, 16, 512);
@@ -2500,17 +2599,58 @@
       alphaTex.wrapS = THREE.RepeatWrapping; alphaTex.wrapT = THREE.RepeatWrapping;
       alphaTex.repeat.set(1, 15);
 
-      return { mapTex, alphaTex };
+      const roughTex = new THREE.CanvasTexture(rc);
+      roughTex.wrapS = THREE.RepeatWrapping; roughTex.wrapT = THREE.RepeatWrapping;
+      roughTex.repeat.set(1, 15);
+
+      // Leather Micro-Grain BumpMap
+      const lc = document.createElement("canvas"); lc.width = 128; lc.height = 128;
+      const lg = lc.getContext("2d"); lg.fillStyle = "#808080"; lg.fillRect(0, 0, 128, 128);
+      for (let i = 0; i < 1600; i++) {
+        const v = 90 + Math.random() * 80;
+        lg.fillStyle = `rgb(${v},${v},${v})`;
+        lg.fillRect(Math.random() * 128, Math.random() * 128, 2, 2);
+      }
+      const leatherBump = new THREE.CanvasTexture(lc);
+      leatherBump.wrapS = THREE.RepeatWrapping; leatherBump.wrapT = THREE.RepeatWrapping;
+      leatherBump.repeat.set(4, 4);
+
+      // Feather Barb BumpMap
+      const fc = document.createElement("canvas"); fc.width = 128; fc.height = 128;
+      const fg = fc.getContext("2d"); fg.fillStyle = "#808080"; fg.fillRect(0, 0, 128, 128);
+      fg.strokeStyle = "#b0b0b0"; fg.lineWidth = 2;
+      for (let i = -64; i < 192; i += 8) {
+        fg.beginPath(); fg.moveTo(i, 0); fg.lineTo(i + 48, 128); fg.stroke();
+      }
+      const featherBump = new THREE.CanvasTexture(fc);
+      featherBump.wrapS = THREE.RepeatWrapping; featherBump.wrapT = THREE.RepeatWrapping;
+      featherBump.repeat.set(3, 3);
+
+      // Tire Tread BumpMap
+      const tc = document.createElement("canvas"); tc.width = 128; tc.height = 128;
+      const tg = tc.getContext("2d"); tg.fillStyle = "#909090"; tg.fillRect(0, 0, 128, 128);
+      tg.strokeStyle = "#282828"; tg.lineWidth = 4;
+      for (let y = 0; y < 128; y += 16) {
+        tg.beginPath(); tg.moveTo(0, y); tg.lineTo(64, y + 10); tg.lineTo(128, y); tg.stroke();
+      }
+      const treadBump = new THREE.CanvasTexture(tc);
+      treadBump.wrapS = THREE.RepeatWrapping; treadBump.wrapT = THREE.RepeatWrapping;
+      treadBump.repeat.set(1, 8);
+
+      return { mapTex, alphaTex, roughTex, leatherBump, featherBump, treadBump };
     }
 
-    const { mapTex: roadTex, alphaTex: roadAlphaTex } = createWetRoadTextures();
+    const { mapTex: roadTex, alphaTex: roadAlphaTex, roughTex: roadRoughTex, leatherBump, featherBump, treadBump } = createPbrMaps();
     const roadMat = new THREE.MeshStandardMaterial({
       map: roadTex,
       alphaMap: roadAlphaTex,
+      roughnessMap: roadRoughTex,
+      bumpMap: roadRoughTex,
+      bumpScale: 0.004,
       transparent: true,
       opacity: 0.94,
-      roughness: 0.24,
-      metalness: 0.35,
+      roughness: 0.85,
+      metalness: 0.14,
       envMapIntensity: 1.4
     });
     const roadMesh = new THREE.Mesh(new THREE.PlaneGeometry(11.4, 175), roadMat);
@@ -2519,8 +2659,8 @@
     roadMesh.receiveShadow = true;
     scene.add(roadMesh);
 
-    // Sidewalks & Reflective Wet Curb Edges
-    const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x13191b, roughness: 0.55, metalness: 0.25 });
+    // Sidewalks & Curbs
+    const sidewalkMat = new THREE.MeshStandardMaterial({ color: 0x101517, roughness: 0.65, metalness: 0.2 });
     [-8.9, 8.9].forEach(sx => {
       const sw = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.20, 175), sidewalkMat);
       sw.position.set(sx, 0.09, 42);
@@ -2528,23 +2668,23 @@
       scene.add(sw);
     });
 
-    // Procedural Skyscraper Lit-Window Emissive Texture
+    // Clean, Atmospheric Architectural Skyscraper Texture (sparse glass slits, zero noisy pixel mosaic!)
     function createSkyscraperWindowTex() {
       const c = document.createElement("canvas");
       c.width = 512; c.height = 512;
       const g = c.getContext("2d");
-      g.fillStyle = "#0a1014";
+      g.fillStyle = "#070b0f";
       g.fillRect(0, 0, 512, 512);
-      const cols = 16, rows = 32;
+      const cols = 10, rows = 28;
       const cw = 512 / cols, rh = 512 / rows;
-      const palette = ["#f2ff02", "#00e5ff", "#ffd580", "#ff3366"];
+      const palette = ["#8dc9e6", "#d8e6f0", "#f2ff02", "#ffb86c"];
       for (let r = 0; r < rows; r++) {
         for (let cl = 0; cl < cols; cl++) {
-          if (Math.random() < 0.44) {
-            const col = palette[(r * 7 + cl * 3) % palette.length];
-            g.globalAlpha = 0.35 + Math.random() * 0.65;
+          if (Math.random() < 0.13) {
+            const col = palette[(r * 5 + cl * 3) % palette.length];
+            g.globalAlpha = 0.22 + Math.random() * 0.34;
             g.fillStyle = col;
-            g.fillRect(cl * cw + 5, r * rh + 4, cw - 10, rh - 7);
+            g.fillRect(cl * cw + 8, r * rh + 6, cw - 16, 4);
           }
         }
       }
@@ -2556,20 +2696,20 @@
     }
     const winGridTex = createSkyscraperWindowTex();
     const towerMat = new THREE.MeshStandardMaterial({
-      color: 0x0d1318,
+      color: 0x0a0f14,
       map: winGridTex,
       emissive: 0xffffff,
       emissiveMap: winGridTex,
-      emissiveIntensity: 1.15,
+      emissiveIntensity: 0.38,
       roughness: 0.32,
-      metalness: 0.65
+      metalness: 0.72
     });
-    const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x161d22, roughness: 0.4, metalness: 0.8 });
+    const darkSteelMat = new THREE.MeshStandardMaterial({ color: 0x161d22, roughness: 0.38, metalness: 0.85 });
 
-    // HDR Neon Materials (luminance > 1.0 triggers clean HDR Bloom)
-    const hdrVoltMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xf2ff02).multiplyScalar(2.6), toneMapped: false });
-    const hdrCyanMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0x00e8ff).multiplyScalar(2.8), toneMapped: false });
-    const hdrPinkMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff245e).multiplyScalar(2.6), toneMapped: false });
+    // True PBR Neon Emissive Materials (controlled below 0.92 bloom threshold so city never steals center focus)
+    const hdrVoltMat = new THREE.MeshStandardMaterial({ color: 0xf2ff02, emissive: 0xf2ff02, emissiveIntensity: 0.68, roughness: 0.28, metalness: 0.3 });
+    const hdrCyanMat = new THREE.MeshStandardMaterial({ color: 0x00e8ff, emissive: 0x00e8ff, emissiveIntensity: 0.68, roughness: 0.28, metalness: 0.3 });
+    const hdrPinkMat = new THREE.MeshStandardMaterial({ color: 0xff245e, emissive: 0xff245e, emissiveIntensity: 0.65, roughness: 0.28, metalness: 0.3 });
     const neonRibMats = [hdrVoltMat, hdrCyanMat, hdrPinkMat];
 
     function makeBillboardTex(txt, accent = "#f2ff02") {
@@ -2579,10 +2719,10 @@
       g.fillStyle = "#06090c";
       g.fillRect(0, 0, 256, 96);
       g.strokeStyle = accent;
-      g.lineWidth = 6;
+      g.lineWidth = 5;
       g.strokeRect(4, 4, 248, 88);
       g.fillStyle = accent;
-      g.font = "900 32px 'Everett Black', sans-serif";
+      g.font = "900 30px 'Everett Black', sans-serif";
       g.textAlign = "center";
       g.textBaseline = "middle";
       g.fillText(txt, 128, 49);
@@ -2595,13 +2735,19 @@
       ["C-TCS 弯道", "#00e8ff"], ["60000 cd", "#f2ff02"], ["咯咯鲜蛋铺", "#ff4070"],
       ["24H 充换电", "#00e8ff"], ["30L 座桶", "#f2ff02"]
     ];
-    const billboardMats = billboardSpecs.map(([t, col]) => new THREE.MeshBasicMaterial({
-      map: makeBillboardTex(t, col),
-      color: new THREE.Color(0xffffff).multiplyScalar(1.35),
-      toneMapped: false
-    }));
+    const billboardMats = billboardSpecs.map(([t, col]) => {
+      const tex = makeBillboardTex(t, col);
+      return new THREE.MeshStandardMaterial({
+        map: tex,
+        emissive: 0xffffff,
+        emissiveMap: tex,
+        emissiveIntensity: 0.55,
+        roughness: 0.25,
+        metalness: 0.2
+      });
+    });
 
-    // 16 Pooled Multi-Tier Cyber City Slices
+    // 16 Pooled Multi-Tier Cyber City Slices (pushed wider so center road & hero scooter stay clean!)
     const cityGroup = new THREE.Group();
     scene.add(cityGroup);
     const citySlices = [];
@@ -2610,48 +2756,48 @@
       slice.position.z = -24 + i * 9.5;
 
       [-1, 1].forEach(side => {
-        // Foreground Tower
-        const w = 3.6 + ((i * 17) % 3) * 0.9;
-        const h = 9 + ((i * 29 + (side > 0 ? 3 : 0)) % 7) * 2.5;
-        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 5.4), towerMat);
-        b.position.set(side * (9.2 + w * 0.5), h * 0.5, 0);
+        const w = 3.8 + ((i * 17) % 3) * 0.9;
+        const h = 10 + ((i * 29 + (side > 0 ? 3 : 0)) % 7) * 2.5;
+        const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 5.6), towerMat);
+        b.position.set(side * (12.6 + w * 0.5), h * 0.5, 0);
         slice.add(b);
 
-        // Background Skyline Mega-Tower
-        const bh = 20 + ((i * 41 + (side > 0 ? 5 : 2)) % 6) * 4.2;
-        const bgTower = new THREE.Mesh(new THREE.BoxGeometry(6.5, bh, 7.5), towerMat);
-        bgTower.position.set(side * 18.8, bh * 0.5, 1.5);
+        const bh = 22 + ((i * 41 + (side > 0 ? 5 : 2)) % 6) * 4.0;
+        const bgTower = new THREE.Mesh(new THREE.BoxGeometry(7.0, bh, 7.8), towerMat);
+        bgTower.position.set(side * 22.8, bh * 0.5, 1.5);
         slice.add(bgTower);
 
-        // Vertical HDR Neon Edge Fin
+        // Subtle Vertical Neon Edge Fin
         const finMat = neonRibMats[(i + (side > 0 ? 1 : 0)) % neonRibMats.length];
-        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.14, h * 0.88, 0.22), finMat);
-        fin.position.set(side * 9.12, h * 0.46, 2.4);
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(0.11, h * 0.85, 0.18), finMat);
+        fin.position.set(side * 12.5, h * 0.45, 2.5);
         slice.add(fin);
 
-        // Ground Shopfront Canopy & Glowing Storefront Sign
-        const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.14, 4.4), darkSteelMat);
-        canopy.position.set(side * 8.4, 2.75, 0);
+        // Ground Shopfront Canopy
+        const canopy = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.14, 4.4), darkSteelMat);
+        canopy.position.set(side * 11.7, 2.75, 0);
         slice.add(canopy);
-        const underGlow = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 4.1), finMat);
-        underGlow.position.set(side * 7.8, 2.66, 0);
+        const underGlow = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.06, 4.0), finMat);
+        underGlow.position.set(side * 11.0, 2.66, 0);
         slice.add(underGlow);
 
-        // Overhead Roadside Neon Billboard
-        const sign = new THREE.Mesh(
-          new THREE.PlaneGeometry(3.0, 1.12),
-          billboardMats[(i * 2 + (side > 0 ? 1 : 0)) % billboardMats.length]
-        );
-        sign.position.set(side * 8.5, 4.6 + (i % 3) * 1.4, 0);
-        sign.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
-        slice.add(sign);
+        // High Roadside Neon Billboard (kept above bike silhouette)
+        if (i % 2 === 0) {
+          const sign = new THREE.Mesh(
+            new THREE.PlaneGeometry(3.1, 1.15),
+            billboardMats[(i + (side > 0 ? 1 : 0)) % billboardMats.length]
+          );
+          sign.position.set(side * 11.8, 6.2 + (i % 3) * 1.3, 0);
+          sign.rotation.y = side > 0 ? -Math.PI / 2 : Math.PI / 2;
+          slice.add(sign);
+        }
 
-        // Roadside Steel Guardrail + HDR Volt Bollard
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.18, 9.5), darkSteelMat);
+        // Roadside Steel Guardrail + Volt Bollard
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.16, 9.5), darkSteelMat);
         rail.position.set(side * 5.65, 0.55, 0);
         slice.add(rail);
-        const bollard = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.45, 0.14), finMat);
-        bollard.position.set(side * 5.65, 0.35, -3.5);
+        const bollard = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.40, 0.12), finMat);
+        bollard.position.set(side * 5.65, 0.34, -3.5);
         slice.add(bollard);
 
         // Modern Curved Streetlamp
@@ -2671,12 +2817,12 @@
       // Elevated Cyber Overpass Arch every 4 slices
       if (i % 4 === 2) {
         const archLeft = new THREE.Mesh(new THREE.BoxGeometry(0.55, 8.2, 1.2), darkSteelMat);
-        archLeft.position.set(6.2, 4.1, 0);
+        archLeft.position.set(6.4, 4.1, 0);
         const archRight = archLeft.clone();
-        archRight.position.x = -6.2;
-        const archSpan = new THREE.Mesh(new THREE.BoxGeometry(13.2, 0.72, 1.4), darkSteelMat);
+        archRight.position.x = -6.4;
+        const archSpan = new THREE.Mesh(new THREE.BoxGeometry(13.6, 0.72, 1.4), darkSteelMat);
         archSpan.position.set(0, 8.1, 0);
-        const archNeon = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.14, 0.25), i % 8 === 2 ? hdrCyanMat : hdrVoltMat);
+        const archNeon = new THREE.Mesh(new THREE.BoxGeometry(12.2, 0.12, 0.22), i % 8 === 2 ? hdrCyanMat : hdrVoltMat);
         archNeon.position.set(0, 7.68, -0.58);
         const archNeonBack = archNeon.clone();
         archNeonBack.position.z = 0.58;
@@ -2694,7 +2840,7 @@
       const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), i % 2 === 0 ? hdrCyanMat : hdrPinkMat);
       beacon.position.set(0, -0.04, -0.45);
       grp.add(hull, beacon);
-      grp.position.set(((i % 2 === 0 ? 1 : -1) * (3.5 + (i % 3) * 2.5)), 8.8 + (i % 4) * 1.6, 10 + i * 16);
+      grp.position.set(((i % 2 === 0 ? 1 : -1) * (4.0 + (i % 3) * 2.5)), 9.2 + (i % 4) * 1.5, 10 + i * 16);
       scene.add(grp);
       return { mesh: grp, speed: 6 + (i % 3) * 3.5, baseY: grp.position.y, phase: i * 1.1 };
     });
@@ -2704,10 +2850,11 @@
     const targetMat = new THREE.MeshStandardMaterial({
       color: 0xff3b2f,
       emissive: 0xff2214,
-      emissiveIntensity: 1.8,
-      roughness: 0.3
+      emissiveIntensity: 1.5,
+      roughness: 0.28,
+      metalness: 0.2
     });
-    const targetRingMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0xf2ff02).multiplyScalar(2.4), toneMapped: false });
+    const targetRingMat = new THREE.MeshStandardMaterial({ color: 0xf2ff02, emissive: 0xf2ff02, emissiveIntensity: 1.8, roughness: 0.2, metalness: 0.5 });
     const targetCones = Array.from({ length: 4 }, (_, i) => {
       const grp = new THREE.Group();
       const cone = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.58, 12), targetMat);
@@ -2742,12 +2889,12 @@
     const crossbar = new THREE.Mesh(new THREE.BoxGeometry(12.0, 0.22, 0.22), gPoleMat);
     crossbar.position.set(0, 5.1, 0);
     gantry.add(crossbar);
-    const tlBox = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.42, 0.28), new THREE.MeshStandardMaterial({ color: 0x0c0f0e }));
+    const tlBox = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.42, 0.28), new THREE.MeshStandardMaterial({ color: 0x0c0f0e, roughness: 0.5, metalness: 0.4 }));
     tlBox.position.set(0, 4.85, 0.1);
     gantry.add(tlBox);
-    const tlMatRed = new THREE.MeshStandardMaterial({ color: 0x441115, emissive: 0xff2244, emissiveIntensity: 0.1 });
-    const tlMatYel = new THREE.MeshStandardMaterial({ color: 0x443311, emissive: 0xffcb2e, emissiveIntensity: 0.1 });
-    const tlMatGrn = new THREE.MeshStandardMaterial({ color: 0x114422, emissive: 0x27ef7a, emissiveIntensity: 2.5 });
+    const tlMatRed = new THREE.MeshStandardMaterial({ color: 0x441115, emissive: 0xff2244, emissiveIntensity: 0.1, roughness: 0.2 });
+    const tlMatYel = new THREE.MeshStandardMaterial({ color: 0x443311, emissive: 0xffcb2e, emissiveIntensity: 0.1, roughness: 0.2 });
+    const tlMatGrn = new THREE.MeshStandardMaterial({ color: 0x114422, emissive: 0x27ef7a, emissiveIntensity: 2.2, roughness: 0.2 });
     [
       { x: -0.38, mat: tlMatRed },
       { x: 0, mat: tlMatYel },
@@ -2760,7 +2907,7 @@
     scene.add(gantry);
 
     // Collectible 3D Golden Volt/Egg Boost Orbs in 3 lanes
-    const orbMat = new THREE.MeshStandardMaterial({ color: 0xffd74a, emissive: 0xf2ff02, emissiveIntensity: 2.2, metalness: 0.7, roughness: 0.18 });
+    const orbMat = new THREE.MeshPhysicalMaterial({ color: 0xffd74a, emissive: 0xf2ff02, emissiveIntensity: 1.05, metalness: 0.75, roughness: 0.16, clearcoat: 1.0 });
     const orbs = Array.from({ length: 3 }, (_, i) => {
       const grp = new THREE.Group();
       const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), orbMat);
@@ -2772,34 +2919,42 @@
     });
 
     /* =========================================================================
-       7. HIGH-CRAFT 3D LINKA CE6 SCOOTER RIG (+Z FORWARD, +Y UP, +X LEFT)
+       7. HIGH-CRAFT PBR 3D LINKA CE6 SCOOTER RIG (+Z FORWARD, +Y UP, +X LEFT)
     ========================================================================= */
     const bikeRoot = new THREE.Group();
     scene.add(bikeRoot);
 
+    // Hero Subject Key + Rear-Side Rim Lights so center CE6 & Mother Hen pop sharply against dark city
+    const subjectSpot = new THREE.PointLight(0xdcebf5, 5.2, 8.0, 1.15);
+    subjectSpot.position.set(1.85, 2.0, 1.0);
+    bikeRoot.add(subjectSpot);
+    const rearFillSpot = new THREE.PointLight(0xe4eff8, 4.4, 7.0, 1.15);
+    rearFillSpot.position.set(1.55, 1.35, -1.3);
+    bikeRoot.add(rearFillSpot);
+
     const chassisGroup = new THREE.Group();
     bikeRoot.add(chassisGroup);
 
-    // Shared PBR Materials
+    // Shared Full-PBR Materials
     const bodyMat = new THREE.MeshPhysicalMaterial({
       color: COLORS[0].body,
       metalness: COLORS[0].metal,
       roughness: COLORS[0].rough,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.08,
-      envMapIntensity: 1.25,
+      clearcoatRoughness: 0.06,
+      envMapIntensity: 1.45,
       transparent: false,
       opacity: 1
     });
-    const trimAccentMat = new THREE.MeshStandardMaterial({ color: 0xf2ff02, emissive: 0xf2ff02, emissiveIntensity: 0.65, roughness: 0.3 });
-    const darkPlasticMat = new THREE.MeshStandardMaterial({ color: 0x181c1a, roughness: 0.72, metalness: 0.15 });
-    const chromeMat = new THREE.MeshStandardMaterial({ color: 0xd9deda, metalness: 0.92, roughness: 0.14 });
-    const alloyMat = new THREE.MeshStandardMaterial({ color: 0x262a2c, metalness: 0.8, roughness: 0.25 });
-    const tireMat = new THREE.MeshStandardMaterial({ color: 0x161819, roughness: 0.85, metalness: 0.05 });
-    const seatMat = new THREE.MeshStandardMaterial({ color: 0x222624, roughness: 0.78, metalness: 0.08 });
-    const headLedMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf5ffe0, emissiveIntensity: 2.8, roughness: 0.1 });
-    const tailLedMat = new THREE.MeshStandardMaterial({ color: 0x991122, emissive: 0xff1e38, emissiveIntensity: 0.9, roughness: 0.2 });
-    const caliperFrontMat = new THREE.MeshStandardMaterial({ color: 0x454a47, emissive: 0xff8c1a, emissiveIntensity: 0, metalness: 0.6, roughness: 0.3 });
+    const trimAccentMat = new THREE.MeshStandardMaterial({ color: 0xf2ff02, emissive: 0xf2ff02, emissiveIntensity: 0.85, roughness: 0.25, metalness: 0.3 });
+    const darkPlasticMat = new THREE.MeshStandardMaterial({ color: 0x181c1a, roughness: 0.68, metalness: 0.18 });
+    const chromeMat = new THREE.MeshPhysicalMaterial({ color: 0xdce2de, metalness: 0.96, roughness: 0.12, clearcoat: 0.5, envMapIntensity: 1.5 });
+    const alloyMat = new THREE.MeshPhysicalMaterial({ color: 0x262a2c, metalness: 0.86, roughness: 0.22, clearcoat: 0.4, envMapIntensity: 1.3 });
+    const tireMat = new THREE.MeshStandardMaterial({ color: 0x161819, bumpMap: treadBump, bumpScale: 0.004, roughness: 0.86, metalness: 0.06 });
+    const seatMat = new THREE.MeshPhysicalMaterial({ color: 0x222624, bumpMap: leatherBump, bumpScale: 0.002, roughness: 0.58, metalness: 0.05, sheen: 0.75, sheenRoughness: 0.45, sheenColor: 0x4e5550 });
+    const headLedMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xf5ffe0, emissiveIntensity: 2.6, roughness: 0.1 });
+    const tailLedMat = new THREE.MeshStandardMaterial({ color: 0x991122, emissive: 0xff1e38, emissiveIntensity: 1.1, roughness: 0.2 });
+    const caliperFrontMat = new THREE.MeshStandardMaterial({ color: 0x454a47, emissive: 0xff8c1a, emissiveIntensity: 0, metalness: 0.72, roughness: 0.25 });
     const caliperRearMat = caliperFrontMat.clone();
 
     function buildWheel(isFront) {
@@ -2947,7 +3102,14 @@
 
     const tftScreen = new THREE.Mesh(
       new THREE.PlaneGeometry(0.17, 0.105),
-      new THREE.MeshBasicMaterial({ map: tftTexture })
+      new THREE.MeshStandardMaterial({
+        map: tftTexture,
+        emissiveMap: tftTexture,
+        emissive: 0xffffff,
+        emissiveIntensity: 0.92,
+        roughness: 0.14,
+        metalness: 0.12
+      })
     );
     tftScreen.position.set(0, 0, -0.013);
     tftScreen.rotation.y = Math.PI;
@@ -3214,11 +3376,13 @@
     const riderBodyPivot = new THREE.Group();
     riderGroup.add(riderBodyPivot);
 
-    const featherCreamMat = new THREE.MeshStandardMaterial({ color: 0xf7e7c8, roughness: 0.82 });
-    const featherGoldMat = new THREE.MeshStandardMaterial({ color: 0xdf8d3a, roughness: 0.78 });
-    const featherRussetMat = new THREE.MeshStandardMaterial({ color: 0x9f451a, roughness: 0.8 });
-    const legYellowMat = new THREE.MeshStandardMaterial({ color: 0xf5b828, roughness: 0.52 });
-    const combRedMat = new THREE.MeshStandardMaterial({ color: 0xe62929, roughness: 0.45 });
+    const featherCreamMat = new THREE.MeshPhysicalMaterial({ color: 0xf7e7c8, bumpMap: featherBump, bumpScale: 0.005, roughness: 0.68, sheen: 0.92, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xfff5e0) });
+    const featherGoldMat = new THREE.MeshPhysicalMaterial({ color: 0xdf8d3a, bumpMap: featherBump, bumpScale: 0.005, roughness: 0.66, sheen: 0.92, sheenRoughness: 0.52, sheenColor: new THREE.Color(0xffbe73) });
+    const featherRussetMat = new THREE.MeshPhysicalMaterial({ color: 0x9f451a, bumpMap: featherBump, bumpScale: 0.005, roughness: 0.68, sheen: 0.9, sheenRoughness: 0.55, sheenColor: new THREE.Color(0xd9682e) });
+    const legYellowMat = new THREE.MeshPhysicalMaterial({ color: 0xf5b828, roughness: 0.42, clearcoat: 0.48, clearcoatRoughness: 0.3 });
+    const combRedMat = new THREE.MeshPhysicalMaterial({ color: 0xe62929, roughness: 0.34, clearcoat: 0.65, clearcoatRoughness: 0.22, sheen: 0.4, sheenColor: new THREE.Color(0xff7070) });
+    const scleraMat = new THREE.MeshPhysicalMaterial({ color: 0xfbfbfb, roughness: 0.08, clearcoat: 1.0, clearcoatRoughness: 0.05 });
+    const pupilMat = new THREE.MeshPhysicalMaterial({ color: 0x090c0b, roughness: 0.05, clearcoat: 1.0, clearcoatRoughness: 0.04 });
     const helmetCarbonMat = new THREE.MeshPhysicalMaterial({ color: 0x161918, roughness: 0.28, metalness: 0.45, clearcoat: 0.9 });
     const goggleGlassMat = new THREE.MeshPhysicalMaterial({ color: 0x1e2e24, roughness: 0.08, metalness: 0.1, transmission: 0.45, transparent: true, opacity: 0.78 });
 
@@ -3315,10 +3479,10 @@
     [-1, 1].forEach(side => {
       const ex = side * 0.052;
       // Eyeball
-      const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.025, 12, 12), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+      const sclera = new THREE.Mesh(new THREE.SphereGeometry(0.025, 12, 12), scleraMat);
       sclera.position.set(ex, 0.018, 0.078);
       headGroup.add(sclera);
-      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 10), new THREE.MeshBasicMaterial({ color: 0x0b0e0d }));
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.014, 10, 10), pupilMat);
       pupil.position.set(ex * 1.03, 0.018, 0.097);
       headGroup.add(pupil);
 
@@ -3465,8 +3629,12 @@
     stuckPoopMesh.visible = false;
     cloacaGroup.add(stuckPoopMesh);
 
-    const cloacaAuraMat = new THREE.MeshBasicMaterial({
-      color: new THREE.Color(0xff2814).multiplyScalar(2.8),
+    const cloacaAuraMat = new THREE.MeshStandardMaterial({
+      color: 0xff2814,
+      emissive: 0xff2814,
+      emissiveIntensity: 2.2,
+      roughness: 0.25,
+      metalness: 0.15,
       transparent: true,
       opacity: 0,
       toneMapped: false
@@ -3534,9 +3702,20 @@
     const activeRings = [];
     const activeParticles = [];
 
+    const sprayGeo = new THREE.SphereGeometry(0.024, 5, 5);
+    const sprayMat = new THREE.MeshPhysicalMaterial({ color: 0x9edbf0, roughness: 0.08, metalness: 0.05, transmission: 0.35, transparent: true, opacity: 0.55 });
+    const rideStageEl = document.getElementById("ride-stage");
+    const slowmoBadgeEl = document.getElementById("slowmoBadge");
+
     function spawnBurstParticles(worldPos, colorHex, count = 12, hdrMult = 1.8) {
-      const col = new THREE.Color(colorHex).multiplyScalar(hdrMult);
-      const mat = new THREE.MeshBasicMaterial({ color: col, toneMapped: false });
+      const mat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        emissive: colorHex,
+        emissiveIntensity: hdrMult,
+        roughness: 0.25,
+        metalness: 0.1,
+        toneMapped: false
+      });
       for (let i = 0; i < count; i++) {
         const m = new THREE.Mesh(new THREE.SphereGeometry(0.036, 6, 6), mat);
         m.position.copy(worldPos);
@@ -3593,14 +3772,26 @@
       scene.add(mesh);
 
       const speedMps = state.speed / 3.6;
-      state.ejectedPayloads.push({
+      const payloadObj = {
         mesh,
         kind,
         radius: 0.045 * scale,
-        vel: new THREE.Vector3(state.vx * 0.3, 1.9 + charge * 1.4, -(speedMps * 0.3 + 5.8 + charge * 5.2)),
+        vel: new THREE.Vector3(state.vx * 0.25, 1.85 + charge * 1.15, -(speedMps * 0.18 + 3.2 + charge * 2.4)),
         spin: new THREE.Vector3(6 + Math.random() * 6, 4, (Math.random() - 0.5) * 6),
         life: 4.5
-      });
+      };
+      state.ejectedPayloads.push(payloadObj);
+      state.lastEjectedPayload = payloadObj;
+
+      // Trigger Cinematic Bullet-Time Slow-Mo & Close-Up Action Camera
+      state.bulletTime = isRedEgg ? 1.55 : 1.25;
+      rideStageEl.classList.add("slowmo");
+      if (slowmoBadgeEl) {
+        const badgeTitle = isRedEgg
+          ? "红色爆蛋发射!"
+          : (kind === "goldpoop" ? "黄金圣屎喷射!" : (kind === "bigegg" ? "超大走地蛋拉出!" : "噗噜拉屎瞬间!"));
+        slowmoBadgeEl.textContent = `🎬 0.18× SLOW-MO 特写 · ${badgeTitle}`;
+      }
 
       sound.playPlopPop(isRedEgg, isPoop);
       spawnBurstParticles(tmpWorldCloaca, isRedEgg ? 0xff2814 : (isPoop ? 0xffc82e : 0xf2ff02), isRedEgg ? 20 : 12, isRedEgg ? 3.0 : 2.0);
@@ -3633,7 +3824,7 @@
 
       // Emit 3D Neon Soundwave Torus Rings from Beak
       for (let i = 0; i < 3; i++) {
-        const ringMat = new THREE.MeshBasicMaterial({ color: 0xf2ff02, transparent: true, opacity: 0.9 });
+        const ringMat = new THREE.MeshStandardMaterial({ color: 0xf2ff02, emissive: 0xf2ff02, emissiveIntensity: 1.8, roughness: 0.25, transparent: true, opacity: 0.9 });
         const ring = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.014, 8, 24), ringMat);
         ring.position.set(state.laneX, 1.24, 0.14 + i * 0.12);
         scene.add(ring);
@@ -3830,11 +4021,25 @@
     let frameCounter = 0;
     const tmpVecA = new THREE.Vector3();
     const tmpVecB = new THREE.Vector3();
+    const tmpVecC = new THREE.Vector3();
+
+    const hudChargeTextEl = document.getElementById("hudChargeText");
+    const hudChargeBarEl = document.getElementById("hudChargeBar");
+    const btnChargeEl = document.getElementById("btnCharge");
+    const btnChargeLabelEl = btnChargeEl.querySelector("span");
 
     function animate(now) {
       requestAnimationFrame(animate);
-      const dt = Math.min(0.05, (now - state.lastTime) / 1000);
+      const rawDt = Math.min(0.05, (now - state.lastTime) / 1000);
       state.lastTime = now;
+      const inSlowMo = state.bulletTime > 0;
+      if (inSlowMo) state.bulletTime = Math.max(0, state.bulletTime - rawDt);
+      const timeScale = state.bulletTime > 0
+        ? (state.bulletTime < 0.28 ? lerp(1.0, 0.18, state.bulletTime / 0.28) : 0.18)
+        : 1.0;
+      const dt = rawDt * timeScale;
+      state.simMs = (state.simMs || 0) + dt * 1000;
+      const simNow = state.simMs;
       frameCounter++;
 
       const m = MODELS[state.trim];
@@ -3874,13 +4079,14 @@
       // Road, City, Sky Drones & Trailing Target Cones
       roadTex.offset.y = -(state.worldDist * 0.175) % 1;
       roadAlphaTex.offset.y = roadTex.offset.y;
+      roadRoughTex.offset.y = roadTex.offset.y;
       citySlices.forEach(s => {
         s.position.z -= speedMps * dt;
         if (s.position.z < -28) s.position.z += 152;
       });
       skyDrones.forEach(d => {
         d.mesh.position.z -= (speedMps + d.speed) * dt;
-        d.mesh.position.y = d.baseY + Math.sin(now * 0.0025 + d.phase) * 0.35;
+        d.mesh.position.y = d.baseY + Math.sin(simNow * 0.0025 + d.phase) * 0.35;
         if (d.mesh.position.z < -24) d.mesh.position.z = 128 + Math.random() * 18;
       });
       targetCones.forEach(cone => {
@@ -3893,8 +4099,7 @@
 
       // Wet Rear Tire Spray in Night/Dusk at Speed
       if (LIGHTING_MODES[state.lighting].wetReflect && state.speed > 32 && frameCounter % 3 === 0) {
-        const sprayMat = new THREE.MeshBasicMaterial({ color: 0x89c4d8, transparent: true, opacity: 0.5 });
-        const sp = new THREE.Mesh(new THREE.SphereGeometry(0.024, 5, 5), sprayMat);
+        const sp = new THREE.Mesh(sprayGeo, sprayMat);
         sp.position.set(state.laneX + (Math.random() - 0.5) * 0.08, 0.06, -0.78);
         scene.add(sp);
         activeParticles.push({
@@ -3980,9 +4185,9 @@
       } else {
         const isChargingInput = state.chargingBtn || state.throttle;
         if (isChargingInput && !state.brake) {
-          state.charge = Math.min(1.0, state.charge + dt * 0.62);
+          state.charge = Math.min(1.0, state.charge + rawDt * 0.65);
           if (state.charge >= 1.0) {
-            state.chargePeakHold += dt;
+            state.chargePeakHold += rawDt;
             if (state.throttle && !state.chargingBtn && state.chargePeakHold > 0.24) {
               ejectCloacaPayload();
             }
@@ -3992,7 +4197,7 @@
           ejectCloacaPayload();
         } else {
           state.wasChargingOnly = false;
-          state.charge = Math.max(0, state.charge - dt * 1.6);
+          state.charge = Math.max(0, state.charge - rawDt * 1.6);
         }
       }
 
@@ -4056,6 +4261,7 @@
           if (Math.abs(p.mesh.position.x - cone.position.x) < 0.72 && Math.abs(p.mesh.position.z - cone.position.z) < 0.88) {
             spawnBurstParticles(cone.position.clone().add(new THREE.Vector3(0, 0.3, 0)), p.kind === "redegg" ? 0xff2814 : 0xf2ff02, 18, 2.8);
             state.score += p.kind === "redegg" ? 200 : 100;
+            state.bulletTime = Math.max(state.bulletTime, 0.72);
             sound.playEggChime();
             showToast(`💥 精准拉中路障靶！+${p.kind === "redegg" ? 200 : 100} 分（总战绩 ${state.score}）`);
             cone.position.z = -18 - Math.random() * 6;
@@ -4132,8 +4338,8 @@
         tubBoxMat.opacity = 1;
       }
 
-      // Hide hen head & neck scarf in First-Person Cockpit camera so TFT & road stay 100% unobstructed
-      const inCockpit = !state.userOrbiting && CAMERA_MODES[state.cameraIdx].id === "cockpit";
+      // Hide hen head & neck scarf in First-Person Cockpit camera (restore during slow-mo close-up!)
+      const inCockpit = !state.userOrbiting && state.bulletTime <= 0 && CAMERA_MODES[state.cameraIdx].id === "cockpit";
       headGroup.visible = !inCockpit;
       scarfMesh.visible = !inCockpit;
       neck.visible = !inCockpit;
@@ -4157,12 +4363,38 @@
         pt.mesh.scale.setScalar(Math.max(0.05, pt.life / 0.65));
       }
 
-      // Camera Director + Smooth OrbitControls Coexistence (+ Mobile Portrait Framing)
+      // Camera Director + Bullet-Time Cloaca Close-Up + Smooth OrbitControls Coexistence
       const isPortrait = canvas.clientWidth < 768;
+      const targetFov = state.bulletTime > 0 && !state.userOrbiting ? 36 : 46;
+      if (Math.abs(camera.fov - targetFov) > 0.05) {
+        camera.fov = lerp(camera.fov, targetFov, Math.min(1, 10 * rawDt));
+        camera.updateProjectionMatrix();
+      }
       if (state.userOrbiting) {
-        state.orbitReturnTimer -= dt;
+        state.orbitReturnTimer -= rawDt;
         if (state.orbitReturnTimer <= 0) state.userOrbiting = false;
         controls.target.set(state.laneX * 0.75, isPortrait ? 0.96 : 0.74, 0.12);
+      } else if (state.bulletTime > 0) {
+        cloacaGroup.getWorldPosition(tmpWorldCloaca);
+        const rawPayloadPos = state.lastEjectedPayload && state.ejectedPayloads.includes(state.lastEjectedPayload)
+          ? state.lastEjectedPayload.mesh.position
+          : tmpVecC.copy(tmpWorldCloaca).add(new THREE.Vector3(0, 0.04, -0.45));
+        const trackedPos = tmpVecC.copy(rawPayloadPos);
+        const deltaZ = trackedPos.z - tmpWorldCloaca.z;
+        if (deltaZ < -1.8) {
+          trackedPos.lerp(tmpWorldCloaca, 1 - (1.8 / Math.abs(deltaZ)));
+        }
+        tmpVecB.copy(tmpWorldCloaca).lerp(trackedPos, 0.55);
+        const sideSign = state.laneX > 0.5 ? -1 : 1;
+        const slowMoRoll = Math.sin(now * 0.0022) * 0.12;
+        const camZ = Math.min(tmpVecB.z - (isPortrait ? 1.75 : 1.55), trackedPos.z - (isPortrait ? 1.55 : 1.35));
+        tmpVecA.set(
+          tmpVecB.x + sideSign * (isPortrait ? 2.15 : 1.92) + slowMoRoll * sideSign,
+          Math.max(0.62, tmpVecB.y + 0.18),
+          camZ
+        );
+        camera.position.lerp(tmpVecA, Math.min(1, 14 * rawDt));
+        controls.target.lerp(tmpVecB, Math.min(1, 14 * rawDt));
       } else {
         const mode = CAMERA_MODES[state.cameraIdx];
         const mobileScale = isPortrait && mode.id !== "cockpit" ? 1.32 : 1.0;
@@ -4177,13 +4409,13 @@
             mode.offset.z * mobileScale
           );
         }
-        camera.position.lerp(tmpVecA, mode.id === "cockpit" ? 12 * dt : 4.5 * dt);
+        camera.position.lerp(tmpVecA, Math.min(1, (mode.id === "cockpit" ? 12 : 4.5) * rawDt));
         tmpVecB.set(
           state.laneX * (mode.id === "cockpit" ? 1 : 0.75) + mode.target.x,
           mode.target.y + mobileYShift,
           mode.target.z
         );
-        controls.target.lerp(tmpVecB, 6 * dt);
+        controls.target.lerp(tmpVecB, Math.min(1, 6 * rawDt));
       }
       controls.update();
 
@@ -4229,15 +4461,25 @@
         else if (curKind === "poop") chargeStageTag = "💩憋屎中";
         else chargeStageTag = "🥚蓄力巨蛋";
       }
-      document.getElementById("hudChargeText").innerHTML = `💢 ${chargeStageTag} ${chargePct}% · 🎯 战绩 <b id="hudScore">${state.score}</b>`;
-      document.getElementById("hudChargeBar").style.width = `${chargePct}%`;
+      hudChargeTextEl.innerHTML = `💢 ${chargeStageTag} ${chargePct}% · 🎯 战绩 <b id="hudScore">${state.score}</b>`;
+      hudChargeBarEl.style.width = `${chargePct}%`;
+      rideStageEl.classList.toggle("slowmo", state.bulletTime > 0);
+      btnChargeEl.style.setProperty("--charge-pct", `${chargePct}%`);
+      if (btnChargeLabelEl) {
+        btnChargeLabelEl.textContent = state.charge > 0.03 ? `💢 ${chargeStageTag} ${chargePct}%` : "💩 蓄力拉屎 [Q]";
+      }
     }
 
     /* =========================================================================
        13. INPUT BINDINGS
     ========================================================================= */
     function bindHold(el, prop) {
-      const down = e => { e.preventDefault(); state[prop] = true; el.classList.add("pressed"); };
+      const down = e => {
+        e.preventDefault();
+        state[prop] = true;
+        if (prop === "chargingBtn") state.charge = Math.max(state.charge, 0.22);
+        el.classList.add("pressed");
+      };
       const up = () => { state[prop] = false; el.classList.remove("pressed"); };
       el.addEventListener("pointerdown", down);
       window.addEventListener("pointerup", up);
@@ -4288,7 +4530,9 @@
       } else if (k === "d" || e.key === "ArrowRight") {
         state.steerRight = true; btnSteerRight.classList.add("pressed");
       } else if (k === "q" || k === "f") {
-        state.chargingBtn = true; btnCharge.classList.add("pressed");
+        state.chargingBtn = true;
+        state.charge = Math.max(state.charge, 0.22);
+        btnCharge.classList.add("pressed");
       } else if (k === "t") cyclePayloadMode();
       else if (k === "h") triggerHonk();
       else if (k === "e") triggerEggDrop();
