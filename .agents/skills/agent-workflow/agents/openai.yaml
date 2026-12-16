@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI 工程大型工作流总控"
+  short_description: "许愿式需求补齐、单一真源计划、6 项自查、DAG 静态门禁与 WebGL 视觉验收总控"
+  default_prompt: "使用 $agent-workflow 按规范完成需求补齐、计划制定、单向架构开发与双层门禁验收。"
